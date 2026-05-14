@@ -1,0 +1,419 @@
+import React, { useState } from "react";
+
+const navItems = [
+  { label: "首页", id: "home" },
+  { label: "案例", id: "projects" },
+  { label: "业务", id: "services" },
+  { label: "关于", id: "about" },
+  { label: "观点", id: "insights" },
+  { label: "联系", id: "contact" },
+];
+
+// 图片修改方法：
+// 1. 如果使用网络图片：把 image、cover、gallery 里的链接换成你的图片链接。
+// 2. 如果使用本地图片：把图片放到 public/images 文件夹，然后写成 /images/your-file.jpg。
+// 3. 案例详情页图片也在 gallery 里改。
+const projects = [
+  {
+    id: "lumi",
+    title: "LUMI Brand Identity",
+    client: "LUMI 生活方式品牌",
+    type: "品牌设计",
+    year: "2026",
+    scope: ["品牌策略", "Logo 设计", "视觉识别", "包装系统", "品牌手册"],
+    desc: "为新消费生活方式品牌建立统一、克制且具有高级感的品牌识别系统。",
+    challenge:
+      "品牌原有视觉缺少统一识别，产品线之间关联较弱，消费者难以快速理解品牌气质与核心价值。",
+    solution:
+      "我们从品牌定位出发，重新梳理视觉语言，以干净的字体系统、低饱和色彩和模块化图形建立统一识别，并延展到包装、社交媒体和线下物料。",
+    result:
+      "新视觉系统提升了品牌识别度，也让包装、电商页面和传播物料之间形成更一致的品牌体验。",
+    image:
+      "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=80",
+    cover:
+      "https://images.unsplash.comhttp://www.sunmy2006.com/Index/show/catid/12/id/212.html",
+    gallery: [
+      "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1523726491678-bf852e717f6a?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1542744095-291d1f67b221?auto=format&fit=crop&w=1200&q=80",
+    ],
+  },
+  {
+    id: "urban",
+    title: "URBAN Gallery Space",
+    client: "URBAN 艺术空间",
+    type: "空间设计",
+    year: "2025",
+    scope: ["空间概念", "导视系统", "展陈设计", "材料搭配", "品牌体验"],
+    desc: "为画廊与复合型商业空间设计沉浸式品牌体验。",
+    challenge:
+      "空间需要同时承载展览、品牌活动和商业接待，但原始场地动线复杂，品牌记忆点不够明确。",
+    solution:
+      "我们以“城市中的安静展场”为概念，重构入口、主展区和交流区的关系，并使用统一的导视、灯光和材料语言强化空间识别。",
+    result:
+      "空间完成后形成了更强的参观秩序和品牌氛围，也更适合拍摄传播与线下活动运营。",
+    image:
+      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80",
+    cover:
+      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
+    ],
+  },
+  {
+    id: "mono",
+    title: "MONO Packaging System",
+    client: "MONO 产品系列",
+    type: "包装设计",
+    year: "2025",
+    scope: ["包装策略", "包装结构", "视觉系统", "产品系列化", "印刷落地"],
+    desc: "为生活方式产品打造具有识别度和系列感的包装系统。",
+    challenge:
+      "产品类别较多，原包装风格分散，货架展示时缺乏统一品牌识别和清晰的信息层级。",
+    solution:
+      "我们建立了一套可扩展的包装版式系统，通过统一的信息结构、色彩规则和材质策略，让不同产品既有差异又保持整体一致。",
+    result:
+      "包装系统提升了产品陈列效果，也降低了后续新品包装设计的沟通和制作成本。",
+    image:
+      "https://images.unsplash.com/photo-1542744095-291d1f67b221?auto=format&fit=crop&w=1200&q=80",
+    cover:
+      "https://images.unsplash.com/photo-1542744095-291d1f67b221?auto=format&fit=crop&w=1600&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1542744095-291d1f67b221?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+    ],
+  },
+  {
+    id: "echo",
+    title: "ECHO Digital Experience",
+    client: "ECHO 科技企业",
+    type: "网站设计",
+    year: "2026",
+    scope: ["官网设计", "信息架构", "UI 设计", "交互动效", "响应式设计"],
+    desc: "为企业品牌设计数字官网与线上体验。",
+    challenge:
+      "企业业务复杂，原官网信息层级混乱，用户难以快速理解服务价值，也缺少有效的咨询转化路径。",
+    solution:
+      "我们重新规划了网站信息架构，以首页、解决方案、案例和联系转化为核心路径，并设计了统一的 UI 组件系统。",
+    result:
+      "新版官网让品牌表达更清晰，业务介绍更容易理解，也为后续内容扩展和营销投放提供了基础。",
+    image:
+      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80",
+    cover:
+      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1200&q=80",
+    ],
+  },
+];
+
+const services = [
+  ["01", "品牌策略", "明确品牌定位、价值主张、目标受众与传播方向。"],
+  ["02", "视觉识别", "设计 Logo、字体、色彩、图形系统和完整品牌视觉规范。"],
+  ["03", "包装设计", "为产品打造具有识别度与商业价值的包装系统。"],
+  ["04", "空间设计", "设计商业空间、展厅、办公室与品牌体验空间。"],
+  ["05", "网站与数字体验", "设计企业官网、产品页面、移动端界面和数字化品牌体验。"],
+  ["06", "品牌传播", "设计海报、画册、社交媒体视觉、活动视觉与营销物料。"],
+];
+
+const articles = [
+  "设计如何帮助品牌建立长期价值",
+  "为什么品牌需要统一的视觉系统",
+  "空间设计如何影响用户体验",
+  "极简设计并不等于简单",
+  "从商业目标出发做设计",
+  "优秀官网设计的关键原则",
+];
+
+function SectionTitle({ label, title, desc, light = false }) {
+  return (
+    <div className="mb-12 max-w-3xl">
+      <p className={`mb-4 text-xs uppercase tracking-[0.36em] ${light ? "text-neutral-400" : "text-neutral-500"}`}>
+        {label}
+      </p>
+      <h2 className={`text-4xl font-semibold tracking-tight md:text-6xl ${light ? "text-white" : "text-neutral-950"}`}>
+        {title}
+      </h2>
+      {desc && <p className={`mt-5 text-lg leading-8 ${light ? "text-neutral-300" : "text-neutral-600"}`}>{desc}</p>}
+    </div>
+  );
+}
+
+function Arrow() {
+  return <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>;
+}
+
+function ImageCard({ src, label, className = "" }) {
+  return (
+    <div className={`group relative overflow-hidden rounded-[2rem] bg-neutral-200 ${className}`}>
+      <img src={src} alt={label} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+      <div className="absolute left-6 top-6 rounded-full bg-white/80 px-4 py-2 text-xs uppercase tracking-[0.2em] text-neutral-900 backdrop-blur">
+        {label}
+      </div>
+    </div>
+  );
+}
+
+function ProjectDetail({ project, onClose }) {
+  if (!project) return null;
+
+  return (
+    <section id="case-detail" className="bg-white px-6 py-24">
+      <div className="mx-auto max-w-7xl">
+        <button onClick={onClose} className="mb-10 rounded-full border border-neutral-300 px-5 py-2 text-sm transition hover:bg-neutral-950 hover:text-white">
+          ← 返回案例列表
+        </button>
+
+        <div className="grid gap-12 md:grid-cols-[0.9fr_1.1fr] md:items-end">
+          <div>
+            <p className="mb-4 text-xs uppercase tracking-[0.36em] text-neutral-500">Case Study / {project.type}</p>
+            <h2 className="text-5xl font-semibold leading-tight tracking-tight md:text-7xl">{project.title}</h2>
+            <p className="mt-6 text-xl leading-9 text-neutral-600">{project.desc}</p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-5 rounded-[2rem] bg-[#f5f3ee] p-6">
+            <div>
+              <p className="text-sm text-neutral-500">客户</p>
+              <p className="mt-2 text-lg font-medium">{project.client}</p>
+            </div>
+            <div>
+              <p className="text-sm text-neutral-500">年份</p>
+              <p className="mt-2 text-lg font-medium">{project.year}</p>
+            </div>
+            <div>
+              <p className="text-sm text-neutral-500">类型</p>
+              <p className="mt-2 text-lg font-medium">{project.type}</p>
+            </div>
+            <div>
+              <p className="text-sm text-neutral-500">服务范围</p>
+              <p className="mt-2 text-lg font-medium">{project.scope.slice(0, 3).join(" / ")}</p>
+            </div>
+          </div>
+        </div>
+
+        <ImageCard src={project.cover} label="Project Cover" className="mt-14 h-[620px]" />
+
+        <div className="mt-20 grid gap-10 md:grid-cols-3">
+          <div className="rounded-[2rem] bg-[#f5f3ee] p-8">
+            <p className="mb-5 text-xs uppercase tracking-[0.3em] text-neutral-500">Challenge</p>
+            <h3 className="text-2xl font-semibold">项目挑战</h3>
+            <p className="mt-5 leading-8 text-neutral-600">{project.challenge}</p>
+          </div>
+          <div className="rounded-[2rem] bg-[#f5f3ee] p-8">
+            <p className="mb-5 text-xs uppercase tracking-[0.3em] text-neutral-500">Solution</p>
+            <h3 className="text-2xl font-semibold">设计方案</h3>
+            <p className="mt-5 leading-8 text-neutral-600">{project.solution}</p>
+          </div>
+          <div className="rounded-[2rem] bg-[#f5f3ee] p-8">
+            <p className="mb-5 text-xs uppercase tracking-[0.3em] text-neutral-500">Result</p>
+            <h3 className="text-2xl font-semibold">项目成果</h3>
+            <p className="mt-5 leading-8 text-neutral-600">{project.result}</p>
+          </div>
+        </div>
+
+        <div className="mt-16">
+          <p className="mb-6 text-xs uppercase tracking-[0.36em] text-neutral-500">Gallery</p>
+          <div className="grid gap-6 md:grid-cols-3">
+            {project.gallery.map((img, index) => (
+              <ImageCard key={img} src={img} label={`Visual ${index + 1}`} className={index === 0 ? "h-[460px] md:col-span-2" : "h-[460px]"} />
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-16 rounded-[2rem] bg-neutral-950 p-10 text-white md:flex md:items-center md:justify-between">
+          <div>
+            <p className="text-sm uppercase tracking-[0.3em] text-neutral-400">Next Step</p>
+            <h3 className="mt-3 text-3xl font-semibold">想做类似的项目吗？</h3>
+          </div>
+          <a href="#contact" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-neutral-950 md:mt-0">
+            联系我们
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function DesignStudioWebsiteWithCaseDetails() {
+  const [selectedProject, setSelectedProject] = useState(null);
+
+  function openProject(project) {
+    setSelectedProject(project);
+    setTimeout(() => {
+      const detail = document.getElementById("case-detail");
+      if (detail) detail.scrollIntoView({ behavior: "smooth" });
+    }, 50);
+  }
+
+  function closeProject() {
+    setSelectedProject(null);
+    setTimeout(() => {
+      const list = document.getElementById("projects");
+      if (list) list.scrollIntoView({ behavior: "smooth" });
+    }, 50);
+  }
+
+  return (
+    <main className="min-h-screen scroll-smooth bg-[#f5f3ee] text-neutral-950">
+      <header className="sticky top-0 z-50 border-b border-neutral-200 bg-[#f5f3ee]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+          <a href="#home" className="text-lg font-semibold tracking-tight">DESIGN STUDIO</a>
+          <nav className="hidden items-center gap-8 text-sm text-neutral-700 md:flex">
+            {navItems.map((item) => (
+              <a key={item.id} href={`#${item.id}`} className="transition hover:text-neutral-950">{item.label}</a>
+            ))}
+          </nav>
+          <a href="#contact" className="rounded-full bg-neutral-950 px-5 py-2.5 text-sm text-white transition hover:bg-neutral-700">开始咨询</a>
+        </div>
+      </header>
+
+      <section id="home" className="mx-auto grid max-w-7xl gap-12 px-6 py-24 md:grid-cols-[1.05fr_.95fr] md:items-center">
+        <div>
+          <p className="mb-6 inline-flex rounded-full border border-neutral-300 px-4 py-2 text-sm text-neutral-600">Strategy · Identity · Space · Digital</p>
+          <h1 className="text-6xl font-semibold leading-[0.95] tracking-tight md:text-8xl">以设计创造品牌价值</h1>
+          <p className="mt-8 max-w-2xl text-xl leading-9 text-neutral-600">我们是一家跨领域设计公司，为品牌提供从策略、视觉识别、空间体验到数字界面的一体化设计解决方案。</p>
+          <div className="mt-10 flex flex-wrap gap-4">
+            <a href="#projects" className="group inline-flex items-center gap-2 rounded-full bg-neutral-950 px-6 py-3 text-white">查看案例 <Arrow /></a>
+            <a href="#contact" className="rounded-full border border-neutral-300 px-6 py-3 text-neutral-900 transition hover:bg-white">联系我们</a>
+          </div>
+        </div>
+        <ImageCard src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=80" label="Brand Experience" className="h-[560px]" />
+      </section>
+
+      <section className="border-y border-neutral-200 bg-white/50">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-6 py-10 md:grid-cols-4">
+          {["120+ 项目经验", "30+ 合作品牌", "8 年设计实践", "6 个设计领域"].map((item) => (
+            <div key={item} className="text-2xl font-semibold tracking-tight text-neutral-900">{item}</div>
+          ))}
+        </div>
+      </section>
+
+      <section id="projects" className="mx-auto max-w-7xl px-6 py-24">
+        <SectionTitle label="Projects" title="精选案例" desc="点击任意案例，可以展开真实案例详情，包括项目背景、设计方案、成果和图片排版。" />
+
+        <div className="mb-8 flex flex-wrap gap-3">
+          {["全部", "品牌设计", "空间设计", "网站设计", "包装设计", "视觉系统"].map((item) => (
+            <button key={item} className="rounded-full border border-neutral-300 px-5 py-2 text-sm transition hover:bg-neutral-950 hover:text-white">{item}</button>
+          ))}
+        </div>
+
+        <div className="grid gap-7 md:grid-cols-2">
+          {projects.map((project, index) => (
+            <button key={project.id} onClick={() => openProject(project)} className="group block text-left">
+              <ImageCard src={project.image} label={project.type} className={index === 1 ? "h-[520px]" : "h-[420px]"} />
+              <div className="mt-5 flex items-end justify-between border-b border-neutral-300 pb-5">
+                <div>
+                  <h3 className="text-2xl font-semibold">{project.title}</h3>
+                  <p className="mt-2 text-neutral-600">{project.type} · {project.year}</p>
+                  <p className="mt-3 max-w-xl text-neutral-500">{project.desc}</p>
+                </div>
+                <Arrow />
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <ProjectDetail project={selectedProject} onClose={closeProject} />
+
+      <section id="services" className="bg-neutral-950 px-6 py-24 text-white">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle light label="Services" title="业务服务" desc="从品牌策略到视觉表达、空间体验与数字界面的完整设计服务。" />
+          <div className="grid gap-px overflow-hidden rounded-[2rem] border border-white/10 bg-white/10 md:grid-cols-3">
+            {services.map(([num, title, desc]) => (
+              <div key={title} className="bg-neutral-950 p-8 transition hover:bg-neutral-900">
+                <p className="mb-10 text-sm text-neutral-500">{num}</p>
+                <h3 className="text-2xl font-semibold">{title}</h3>
+                <p className="mt-4 leading-7 text-neutral-400">{desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-12 grid gap-4 text-neutral-300 md:grid-cols-6">
+            {["沟通 Brief", "策略 Strategy", "创意 Concept", "设计 Design", "交付 Delivery", "优化 Optimize"].map((step) => (
+              <div key={step} className="rounded-full border border-white/15 px-4 py-3 text-center text-sm">{step}</div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="about" className="mx-auto grid max-w-7xl gap-12 px-6 py-24 md:grid-cols-[.9fr_1.1fr] md:items-center">
+        <ImageCard src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1200&q=80" label="Studio Culture" className="h-[620px]" />
+        <div>
+          <SectionTitle label="About" title="Design with Purpose" desc="我们相信，真正有效的设计来自对品牌、用户与商业的深入理解。" />
+          <p className="text-lg leading-9 text-neutral-600">我们帮助品牌建立清晰的视觉语言与体验系统，从品牌策略、视觉识别、空间体验到数字界面，为企业创造长期价值。我们不是只做漂亮的画面，而是用设计解决品牌增长、用户沟通和商业表达的问题。</p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            {["研究 Research", "策略 Strategy", "创意 Concept", "落地 Implementation"].map((item) => (
+              <div key={item} className="rounded-3xl border border-neutral-300 p-6 text-lg font-medium transition hover:bg-white">{item}</div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="insights" className="mx-auto max-w-7xl px-6 py-24">
+        <SectionTitle label="Insights" title="观点与观察" desc="分享我们对品牌、设计、空间、数字体验与商业趋势的观察。" />
+        <div className="grid gap-6 md:grid-cols-[1.15fr_.85fr]">
+          <a href="#contact" className="group rounded-[2rem] bg-white p-6 shadow-sm transition hover:-translate-y-1">
+            <ImageCard src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200&q=80" label="Featured Article" className="h-[360px]" />
+            <p className="mt-8 text-sm uppercase tracking-[0.25em] text-neutral-500">品牌策略 · 2026</p>
+            <h3 className="mt-3 text-4xl font-semibold tracking-tight">设计如何帮助品牌建立长期价值</h3>
+            <p className="mt-4 leading-8 text-neutral-600">从商业目标出发，让视觉系统、内容表达与用户体验共同形成品牌资产。</p>
+          </a>
+          <div className="space-y-4">
+            {articles.slice(1).map((article) => (
+              <a href="#contact" key={article} className="block rounded-3xl border border-neutral-300 p-6 transition hover:bg-white">
+                <p className="text-sm text-neutral-500">设计观察 · 2026</p>
+                <h4 className="mt-2 text-xl font-semibold">{article}</h4>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" className="bg-white px-6 py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-[.85fr_1.15fr]">
+          <div>
+            <SectionTitle label="Contact" title="Let’s Create Together" desc="告诉我们你的项目需求，我们会尽快与你沟通。" />
+            <ImageCard src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80" label="Studio Office" className="mb-8 h-[260px]" />
+            <div className="space-y-5 text-neutral-700">
+              <p>✉ hello@designstudio.com</p>
+              <p>☎ +86 000 0000 0000</p>
+              <p>⌖ Shanghai / Shenzhen / Beijing</p>
+              <p>Instagram / Behance / LinkedIn</p>
+            </div>
+          </div>
+          <form className="rounded-[2rem] bg-[#f5f3ee] p-8">
+            <div className="grid gap-5 md:grid-cols-2">
+              {["姓名", "公司名称", "邮箱", "电话", "项目类型", "预算范围"].map((label) => (
+                <label key={label} className="block text-sm text-neutral-600">
+                  {label}
+                  <input className="mt-2 w-full rounded-2xl border border-neutral-300 bg-white px-4 py-3 outline-none focus:border-neutral-950" />
+                </label>
+              ))}
+            </div>
+            <label className="mt-5 block text-sm text-neutral-600">
+              项目描述
+              <textarea rows={5} className="mt-2 w-full rounded-2xl border border-neutral-300 bg-white px-4 py-3 outline-none focus:border-neutral-950" />
+            </label>
+            <button type="button" className="group mt-6 inline-flex items-center gap-2 rounded-full bg-neutral-950 px-6 py-3 text-white">发送需求 <Arrow /></button>
+          </form>
+        </div>
+      </section>
+
+      <footer className="bg-neutral-950 px-6 py-12 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div>
+            <h2 className="text-2xl font-semibold">DESIGN STUDIO</h2>
+            <p className="mt-4 max-w-md text-neutral-400">以策略、审美与体验为核心，为品牌创造长期价值。</p>
+          </div>
+          <div className="text-sm text-neutral-400">© 2026 DESIGN STUDIO. All rights reserved.</div>
+        </div>
+      </footer>
+    </main>
+  );
+}
